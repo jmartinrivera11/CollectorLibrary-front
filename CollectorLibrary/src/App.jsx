@@ -1,114 +1,87 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
-import Button from './components/Button/button.jsx';
+import Forms from './components/forms/forms';
+import styles from './components/forms/forms.module.css';
+
+const authorFields = [
+  { name: 'first_name', label: 'First name' },
+  { name: 'last_name', label: 'Last name' },
+  { name: 'birth_year', label: 'Birth year' },
+  { name: 'nationality', label: 'Nationality' },
+];
+
+const bookFields = [
+  { name: 'title', label: 'Title', required: true },
+  {
+    name: 'authorId',
+    label: 'Author',
+    type: 'select',
+    options: [{ value: '', label: '' }],
+  },
+  { name: 'genre', label: 'Genre' },
+  { name: 'publication_year', label: 'Publication year' },
+  { name: 'isbn', label: 'ISBN', required: true },
+  { name: 'page_count', label: 'Page count', type: 'number' },
+];
 
 function App() {
-  const [count, setCount] = useState(0)
+  const handleAuthorSubmit = (values) => {
+    const hasValue = Object.values(values).some((value) => value.trim() !== '');
+
+    if (!hasValue) {
+      return { ok: false, error: 'Ingresa al menos un dato del author.' };
+    }
+
+    return {
+      ok: true,
+      message: 'Author creado correctamente.',
+      logLabel: 'Author enviado:',
+      payload: {
+        first_name: values.first_name.trim(),
+        last_name: values.last_name.trim(),
+        birth_year: values.birth_year.trim(),
+        nationality: values.nationality.trim(),
+      },
+    };
+  };
+
+  const handleBookSubmit = (values) => {
+    if (!values.title.trim() || !values.isbn.trim()) {
+      return { ok: false, error: 'Title e ISBN son requeridos.' };
+    }
+
+    return {
+      ok: true,
+      message: 'Book creado correctamente.',
+      logLabel: 'Book enviado:',
+      payload: {
+        title: values.title.trim(),
+        authorId: values.authorId ? Number(values.authorId) : null,
+        genre: values.genre.trim(),
+        publication_year: values.publication_year.trim(),
+        isbn: values.isbn.trim(),
+        page_count: values.page_count ? Number(values.page_count) : null,
+      },
+    };
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <Button socialName={"AURA"}>
-          </Button>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className={styles.container}>
+      <div className={styles.formContainer}>
+        <Forms
+          title="Crear Author"
+          fields={authorFields}
+          submitLabel="Crear author"
+          onSubmit={handleAuthorSubmit}
+        />
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <Button 
-              socialName={"Github"}
-              iconRef={"/icons.svg#github-icon"}
-              siteRef={"https://github.com/jmartinrivera11/CollectorLibrary-front.git"}
-              />
-            </li>
-            <li>
-              <Button 
-              socialName={"Discord"}
-              iconRef={"/icons.svg#discord-icon"}
-              siteRef={"https://chat.vite.dev/"}
-              />
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <Forms
+          title="Crear Book"
+          fields={bookFields}
+          submitLabel="Crear book"
+          onSubmit={handleBookSubmit}
+        />
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;
